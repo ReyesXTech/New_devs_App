@@ -42,4 +42,4 @@ Expected: `RESULT: ALL CHECKS PASSED` (8/8).
 
 ## Loom
 
-Loom link: `<add before deadline>`
+Loom link: https://www.loom.com/share/0d62fb6065b24a08832d87d7a3ff3397

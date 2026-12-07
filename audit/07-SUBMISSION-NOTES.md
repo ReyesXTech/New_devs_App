@@ -54,4 +54,4 @@ untouched; the reviewer can run the original stack as-is.
 
 ## Video
 
-Loom link: `<add before deadline>`
+Loom link: https://www.loom.com/share/0d62fb6065b24a08832d87d7a3ff3397
