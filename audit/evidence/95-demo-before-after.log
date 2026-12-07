@@ -1,0 +1,33 @@
+=== BEFORE (fixes temporarily stashed) ===
+<stdin>:32: trailing whitespace.
+    
+<stdin>:34: trailing whitespace.
+    
+<stdin>:36: trailing whitespace.
+    
+<stdin>:38: trailing whitespace.
+    
+<stdin>:97: trailing whitespace.
+        
+warning: squelched 29 whitespace errors
+warning: 34 lines add whitespace errors.
+Sunset / prop-005 (Ocean's property -> should be Ocean's 3256.00):
+{"property_id":"prop-005","total_revenue":3256.0,"currency":"USD","reservations_count":3}
+Sunset / prop-001 (fake shared mock: 1000.00 / 3):
+{"property_id":"prop-001","total_revenue":1000.0,"currency":"USD","reservations_count":3}
+Ocean / prop-001 (SAME 1000.00 / 3 -> tenant leak):
+{"property_id":"prop-001","total_revenue":1000.0,"currency":"USD","reservations_count":3}
+Sunset / prop-001 / March 2024 (month ignored):
+{"property_id":"prop-001","total_revenue":1000.0,"currency":"USD","reservations_count":3}
+
+=== AFTER (fixes restored) ===
+Sunset / prop-005 (no access -> 0.00):
+{"property_id":"prop-005","total_revenue":"0.00","currency":"USD","reservations_count":0,"month":null,"year":null,"timezone":"UTC"}
+Sunset / prop-001 (real DB total: 2250.00 / 4):
+{"property_id":"prop-001","total_revenue":"2250.00","currency":"USD","reservations_count":4,"month":null,"year":null,"timezone":"Europe/Paris"}
+Ocean / prop-001 (own data: 0.00 / 0):
+{"property_id":"prop-001","total_revenue":"0.00","currency":"USD","reservations_count":0,"month":null,"year":null,"timezone":"America/New_York"}
+Sunset / prop-001 / March 2024 (local time: 2250.00 / 4):
+{"property_id":"prop-001","total_revenue":"2250.00","currency":"USD","reservations_count":4,"month":3,"year":2024,"timezone":"Europe/Paris"}
+Sunset / prop-001 / February 2024 (0.00 / 0):
+{"property_id":"prop-001","total_revenue":"0.00","currency":"USD","reservations_count":0,"month":2,"year":2024,"timezone":"Europe/Paris"}

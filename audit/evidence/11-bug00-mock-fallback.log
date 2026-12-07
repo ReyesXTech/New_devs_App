@@ -1,0 +1,16 @@
+### GET summary tenant-a prop-001 (expect DB 2250.00/4)
+{
+  "property_id": "prop-001",
+  "total_revenue": 1000.0,
+  "currency": "USD",
+  "reservations_count": 3
+}
+### GET summary tenant-b prop-001 (expect DB 0.00/0)
+{
+  "property_id": "prop-001",
+  "total_revenue": 1000.0,
+  "currency": "USD",
+  "reservations_count": 3
+}
+### backend log: pool + fallback traces
+backend-1  | Database error for prop-001 (tenant: tenant-a): The SQLAlchemy asyncio module requires that the Python 'greenlet' library is installed.  In order to ensure this dependency is available, use the 'sqlalchemy[asyncio]' install target:  'pip install sqlalchemy[asyncio]'

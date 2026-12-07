@@ -1,0 +1,100 @@
+=== HOP 0: route -> component ===
+19:import Dashboard from "./components/Dashboard";
+194:                        {/* Dashboard - Blank Canvas */}
+195:                        <Route path="/dashboard" element={<Dashboard />} />
+230:          Go to Dashboard
+
+=== HOP 1: Dashboard -> RevenueSummary ===
+2:import { RevenueSummary } from "./RevenueSummary";
+68:            <RevenueSummary propertyId={selectedProperty} month={periodMonth} year={periodYear} />
+
+=== HOP 2: RevenueSummary -> SecureAPI ===
+36:                const response = await SecureAPI.getDashboardSummary(propertyId, {
+
+=== HOP 3: SecureAPI -> HTTP path ===
+1455:  async getDashboardSummary(propertyId: string, options?: { simulatedTenant?: string, timestamp?: number, month?: number, year?: number }) {
+1456-    const queryParams = new URLSearchParams({ property_id: propertyId });
+1457-    if (options?.timestamp) {
+1458-      queryParams.append('_t', options.timestamp.toString());
+
+=== HOP 4: backend router registered ===
+30:    dashboard,
+185:app.include_router(dashboard.router, prefix="/api/v1", tags=["dashboard"])
+
+=== HOP 5: route -> cache service ===
+8:from app.services.cache import get_revenue_summary
+16:@router.get("/dashboard/summary")
+36:        revenue_data = await get_revenue_summary(
+
+=== HOP 6: cache -> aggregation (single call site) ===
+backend/app/services/cache.py:57:    from app.services.reservations import calculate_total_revenue
+backend/app/services/cache.py:60:    result = await calculate_total_revenue(
+backend/app/services/reservations.py:37:async def calculate_total_revenue(
+backend/app/services/reservations.py:102:    summary = await calculate_total_revenue(
+
+=== HOP 7: aggregation -> pool ===
+50:    from app.core.database_pool import db_pool
+52:    await db_pool.initialize()
+54:    async with db_pool.get_session() as session:
+
+=== HOP 8: pool -> DATABASE_URL ===
+2:from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+18:        # Build the async URL from the single source of truth (settings.database_url,
+20:        database_url = settings.database_url
+21:        if database_url.startswith("postgresql://"):
+22:            database_url = database_url.replace("postgresql://", "postgresql+asyncpg://", 1)
+27:            self.engine = create_async_engine(
+28:                database_url,
+=== DYNAMIC CHECK A: route exists in the running FastAPI app (OpenAPI) ===
+/api/v1/dashboard/summary
+
+=== DYNAMIC CHECK B: parameters the running app accepts ===
+{
+  "name": "property_id",
+  "required": true,
+  "schema": {
+    "type": "string",
+    "title": "Property Id"
+  }
+}
+{
+  "name": "month",
+  "required": false,
+  "schema": {
+    "anyOf": [
+      {
+        "type": "integer",
+        "maximum": 12,
+        "minimum": 1
+      },
+      {
+        "type": "null"
+      }
+    ],
+    "title": "Month"
+  }
+}
+{
+  "name": "year",
+  "required": false,
+  "schema": {
+    "anyOf": [
+      {
+        "type": "integer",
+        "maximum": 2100,
+        "minimum": 2000
+      },
+      {
+        "type": "null"
+      }
+    ],
+    "title": "Year"
+  }
+}
+
+=== DYNAMIC CHECK C: the deployed SPA bundle contains the call (hop 3 compiled) ===
+/assets/index-Cccq1_Qh.js -> 1 match(es)
+
+=== DYNAMIC CHECK D: a live request produces the expected access-log line ===
+HTTP 200
+backend-1  | INFO:     172.19.0.1:37990 - "GET /api/v1/dashboard/summary?property_id=prop-001&month=3&year=2024 HTTP/1.1" 200 OK

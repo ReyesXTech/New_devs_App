@@ -1,0 +1,35 @@
+### Fresh stack: docker compose down -v && up --build -d
+ Container new_devs_app-db-1 Removed 
+ Network new_devs_app_default Removing 
+ Network new_devs_app_default Removed 
+ Container new_devs_app-db-1 Started 
+ Container new_devs_app-redis-1 Started 
+ Container new_devs_app-backend-1 Starting 
+ Container new_devs_app-backend-1 Started 
+ Container new_devs_app-frontend-1 Starting 
+ Container new_devs_app-frontend-1 Started 
+backend /up = 200
+### Seed reloaded?
+time="2026-12-07T16:23:50+03:00" level=warning msg="/home/rafa/proyectos/New_devs_App/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+17
+### Acceptance suite on the clean stack (cache starts empty)
+time="2026-12-07T16:23:51+03:00" level=warning msg="/home/rafa/proyectos/New_devs_App/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+[PASS] AC-S2a/b tenant-b must not receive tenant-a figures for the same property_id
+         a=2250.00/4 b=0.00/0
+[PASS] AC-S2b isolation holds in reverse order too (no shared cache slot)
+         b=0.00 a=2250.00
+[PASS] AC-S2a tenant-a cannot read tenant-b's property (prop-004)
+         0.00/0
+[PASS] AC-S1a/b March includes res-tz-1 (2024-02-29 23:30 UTC, Europe/Paris)
+         march=2250.00/4 tz=Europe/Paris
+[PASS] AC-S1c February is empty for the same property
+         february=0.00/0
+[PASS] AC-S1a tenant-b March total matches the seed (prop-004)
+         1776.50/4
+[PASS] AC-S3a/c round once on the aggregate, not per row
+         exact=1000.00 per_row=999.99
+[PASS] AC-S3b/d money is a 2-decimal JSON string and responses are deterministic
+         type=str value='2250.00'
+
+RESULT: ALL CHECKS PASSED
+exit=0

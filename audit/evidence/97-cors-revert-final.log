@@ -1,0 +1,41 @@
+=== CORS after revert ===
+http://localhost:3000    -> 200
+http://localhost:3001    -> 400
+
+=== final diff ===
+ backend/app/api/v1/dashboard.py            |  66 +++++++---
+ backend/app/core/database_pool.py          |  44 ++++---
+ backend/app/main.py                        |   2 +
+ backend/app/services/cache.py              |  74 ++++++++---
+ backend/app/services/reservations.py       | 192 ++++++++++++++---------------
+ backend/requirements.txt                   |   2 +-
+ frontend/src/components/Dashboard.tsx      | 128 +++++++++++++++----
+ frontend/src/components/RevenueSummary.tsx |  38 ++++--
+ frontend/src/lib/secureApi.ts              |   6 +-
+ 9 files changed, 368 insertions(+), 184 deletions(-)
+
+=== main.py diff (only routing now) ===
+diff --git a/backend/app/main.py b/backend/app/main.py
+index 00734b2fa..204b208a5 100644
+--- a/backend/app/main.py
++++ b/backend/app/main.py
+@@ -29,6 +29,7 @@ from .api.v1 import (
+     persistent_auth,
+     dashboard,
+     login,
++    properties,
+ )
+ 
+ from .monitoring.middleware import PerformanceMonitoringMiddleware
+@@ -183,6 +184,7 @@ app.include_router(profile.router, prefix="/api/v1", tags=["profile"])
+ 
+ # Dashboard
+ app.include_router(dashboard.router, prefix="/api/v1", tags=["dashboard"])
++app.include_router(properties.router, prefix="/api/v1", tags=["properties"])
+ 
+ # Bootstrap & Settings (for AppContext)
+ app.include_router(company_settings.router, prefix="/api/v1", tags=["company-settings"])
+
+=== acceptance ===
+
+RESULT: ALL CHECKS PASSED

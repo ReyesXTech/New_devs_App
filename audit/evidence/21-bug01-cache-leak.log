@@ -1,0 +1,38 @@
+### 1) Calls A then B on the same property (both served by tenant-blind mock)
+{"property_id":"prop-001","total_revenue":1000.0,"currency":"USD","reservations_count":3}
+{"property_id":"prop-001","total_revenue":1000.0,"currency":"USD","reservations_count":3}
+### 2) Redis keys created (no tenant in key)
+zsh:6: command not found: docker compose exec -T redis redis-cli
+### 3) Raw cached payload + TTL
+zsh:8: command not found: docker compose exec -T redis redis-cli
+zsh:9: command not found: docker compose exec -T redis redis-cli
+### 4) Poison the shared key with tenant-a's REAL figures (2250.00 / 4), then query as tenant-b
+zsh:11: command not found: docker compose exec -T redis redis-cli
+{"property_id":"prop-001","total_revenue":1000.0,"currency":"USD","reservations_count":3}
+### 5) Same key, reverse order: query as tenant-a
+{"property_id":"prop-001","total_revenue":1000.0,"currency":"USD","reservations_count":3}
+### 6) Cache hit log lines for the tenant-b request above
+backend-1  | Database error for prop-001 (tenant: tenant-a): The SQLAlchemy asyncio module requires that the Python 'greenlet' library is installed.  In order to ensure this dependency is available, use the 'sqlalchemy[asyncio]' install target:  'pip install sqlalchemy[asyncio]'
+backend-1  | INFO:     172.19.0.1:57038 - "GET /api/v1/dashboard/summary?property_id=prop-001 HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.1:57046 - "GET /api/v1/dashboard/summary?property_id=prop-001 HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.1:37026 - "GET /api/v1/dashboard/summary?property_id=prop-001 HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.1:37038 - "GET /api/v1/dashboard/summary?property_id=prop-001 HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.1:37050 - "GET /api/v1/dashboard/summary?property_id=prop-001 HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.1:37054 - "GET /api/v1/dashboard/summary?property_id=prop-001 HTTP/1.1" 200 OK
+### 2) Redis keys created by the two calls above (no tenant in key)
+time="2026-12-07T16:19:35+03:00" level=warning msg="/home/rafa/proyectos/New_devs_App/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+revenue:prop-001
+### 3) Raw cached payload + TTL
+time="2026-12-07T16:19:35+03:00" level=warning msg="/home/rafa/proyectos/New_devs_App/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+{"property_id": "prop-001", "tenant_id": "tenant-a", "total": "1000.00", "currency": "USD", "count": 3}
+time="2026-12-07T16:19:35+03:00" level=warning msg="/home/rafa/proyectos/New_devs_App/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+262
+### 4) Poison the shared key with tenant-a's REAL figures (2250.000 / 4), then query as tenant-b
+time="2026-12-07T16:19:35+03:00" level=warning msg="/home/rafa/proyectos/New_devs_App/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+OK
+{"property_id":"prop-001","total_revenue":2250.0,"currency":"USD","reservations_count":4}
+### 5) Same shared key, query as tenant-a
+{"property_id":"prop-001","total_revenue":2250.0,"currency":"USD","reservations_count":4}
+### 6) Payload as stored now
+time="2026-12-07T16:19:36+03:00" level=warning msg="/home/rafa/proyectos/New_devs_App/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+{"property_id":"prop-001","tenant_id":"tenant-a","total":"2250.000","currency":"USD","count":4}

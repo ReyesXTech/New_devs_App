@@ -1,0 +1,16 @@
+=== Seeded sub-cent rows (tenant-a / prop-001) ===
+exact Decimal sum      : 1000.000
+sum quantized once     : 1000.00
+per-row rounded then sum: 999.99  <-- one cent less than the truth
+
+=== Binary float is not decimal-safe (unit proof) ===
+float(0.1)+float(0.2)  : 0.30000000000000004
+float(Decimal('333.333')): 333.333
+float sum of rows      : 1000.0
+
+=== Current API contract ===
+dashboard.py:18 -> total_revenue_float = float(revenue_data["total"])  # JSON number
+RevenueSummary.tsx:64 -> Math.round(data.total_revenue * 100) / 100   # re-rounds, hides drift
+
+=== What the API returns today for tenant-a/prop-001 (mock path) ===
+{"total_revenue": 1000.0, "reservations_count": 3}   # float; DB truth is 2250.000 / 4

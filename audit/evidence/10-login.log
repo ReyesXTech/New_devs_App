@@ -1,0 +1,2 @@
+a user= sunset@propertyflow.com tenant_id= tenant-a jwt.tenant= tenant-a is_admin= False
+b user= ocean@propertyflow.com tenant_id= tenant-b jwt.tenant= tenant-b is_admin= False

@@ -1,0 +1,49 @@
+### 1) Live endpoint has no month parameter: same answer whatever we send
+{"property_id":"prop-001","total_revenue":2250.0,"currency":"USD","reservations_count":4}
+{"property_id":"prop-001","total_revenue":2250.0,"currency":"USD","reservations_count":4}
+### 2) calculate_monthly_revenue call sites in the whole backend
+backend/app/services/reservations.py:5:async def calculate_monthly_revenue(property_id: str, month: int, year: int, db_session=None) -> Decimal:
+### 3) The helper's own SQL vs its signature (tenant_id used as $2 but not a parameter)
+async def calculate_monthly_revenue(property_id: str, month: int, year: int, db_session=None) -> Decimal:
+    """
+    Calculates revenue for a specific month.
+    """
+
+    start_date = datetime(year, month, 1)
+    if month < 12:
+        end_date = datetime(year, month + 1, 1)
+    else:
+        end_date = datetime(year + 1, 1, 1)
+        
+    print(f"DEBUG: Querying revenue for {property_id} from {start_date} to {end_date}")
+
+    # SQL Simulation (This would be executed against the actual DB)
+    query = """
+        SELECT SUM(total_amount) as total
+        FROM reservations
+        WHERE property_id = $1
+        AND tenant_id = $2
+        AND check_in_date >= $3
+        AND check_in_date < $4
+    """
+    
+    # In production this query executes against a database session.
+    # result = await db.fetch_val(query, property_id, tenant_id, start_date, end_date)
+    # return result or Decimal('0')
+    
+    return Decimal('0') # Placeholder for now until DB connection is finalized
+### 4) Naive UTC bucketing vs property-local (Europe/Paris) for res-tz-1
+check_in (UTC)        : 2024-02-29T23:30:00+00:00
+naive month (code)    : 2024-02
+property-local time   : 2024-03-01T00:30:00+01:00 -> month 2024-03
+
+naive UTC window 2024-03: [2024-03-01, 2024-04-01)  excludes 2024-02-29 23:30Z -> booking lost from March
+local  window 2024-03: [2024-02-29 23:00Z, 2024-03-31 22:00Z) -> includes it
+### 5) DB ground truth: March total including res-tz-1
+time="2026-12-07T16:19:52+03:00" level=warning msg="/home/rafa/proyectos/New_devs_App/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+2024-03|4|2250.000
+### Cache flushed; live endpoint ignores month/year (unknown query params are dropped)
+{"property_id":"prop-001","total_revenue":1000.0,"currency":"USD","reservations_count":3}
+{"property_id":"prop-001","total_revenue":1000.0,"currency":"USD","reservations_count":3}
+{"property_id":"prop-001","total_revenue":1000.0,"currency":"USD","reservations_count":3}
+-> February and March are indistinguishable; the response is the tenant-blind mock (1000.0/3), not the DB (2250.0/4 for March, 0 for February).

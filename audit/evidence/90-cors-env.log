@@ -1,0 +1,41 @@
+=== Symptom evidence (before): browser origin was http://localhost:3001
+-- nginx log (browser):
+frontend-1  | 172.19.0.1 - - [07/Dec/2026:13:30:15 +0000] "GET /favicon.webp HTTP/1.1" 200 7508 "http://localhost:3001/login" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" "-"
+
+=== Backend received the preflight and rejected it (historical log line)
+backend-1  | INFO:     172.19.0.1:51448 - "OPTIONS /api/v1/auth/login HTTP/1.1" 200 OK
+backend-1  | INFO:     172.19.0.1:51460 - "OPTIONS /api/v1/auth/login HTTP/1.1" 400 Bad Request
+backend-1  | INFO:     172.19.0.1:41904 - "OPTIONS /api/v1/auth/login HTTP/1.1" 200 OK
+
+=== Control after fix: disallowed origin still rejected (expected)
+origin 3002 -> 400
+=== Allowed origins
+http://localhost:3000    -> 200
+http://localhost:3001    -> 200
+http://127.0.0.1:3001    -> 200
+
+=== Login with Origin 3001 carries the right CORS header
+HTTP/1.1 200 OK
+access-control-allow-origin: http://localhost:3001
+
+=== Attribution check: did this stack ever publish 3001?
+-- compose (tracked, untouched):
+25:      - "3000:80" # Mapping internal 80 (nginx) to 3000
+-- docker inspect published ports:
+{"80/tcp":[{"HostIp":"0.0.0.0","HostPort":"3000"},{"HostIp":"::","HostPort":"3000"}]}
+-- frontend containers running:
+new_devs_app-frontend-1 0.0.0.0:3000->80/tcp, [::]:3000->80/tcp
+-- override touches frontend?
+no (only db + redis)
+
+=== Attribution check: did the initial commit allow origin 3001?
+occurrences of 3001 in HEAD:backend/app/main.py -> 0
+
+=== Same app on two doors? evidence
+-- 3001 is not reachable from the agent sandbox (no listener here):
+000
+-- yet nginx (the single frontend container) logs requests whose referer is localhost:3001:
+frontend-1  | 172.19.0.1 - - [07/Dec/2026:13:37:34 +0000] "GET /manifest.json HTTP/1.1" 304 0 "http://localhost:3001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" "-"
+frontend-1  | 172.19.0.1 - - [07/Dec/2026:13:37:39 +0000] "GET /favicon.webp HTTP/1.1" 304 0 "http://localhost:3001/login" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" "-"
+-- asset served in those requests is this build:
+/assets/index-Cccq1_Qh.js

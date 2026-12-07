@@ -1,0 +1,26 @@
+### A) tenant-a prop-001 all-time (DB 2250.000/4)
+{"property_id":"prop-001","total_revenue":"2250.00","currency":"USD","reservations_count":4,"month":null,"year":null,"timezone":"Europe/Paris"}
+### B) tenant-b prop-001 all-time (DB 0/0) -- cache warm from A
+{"property_id":"prop-001","total_revenue":"0.00","currency":"USD","reservations_count":0,"month":null,"year":null,"timezone":"America/New_York"}
+### C) reverse order after deleting keys (B first, then A)
+time="2026-12-07T16:22:08+03:00" level=warning msg="/home/rafa/proyectos/New_devs_App/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+{"property_id":"prop-001","total_revenue":"0.00","currency":"USD","reservations_count":0,"month":null,"year":null,"timezone":"America/New_York"}
+{"property_id":"prop-001","total_revenue":"2250.00","currency":"USD","reservations_count":4,"month":null,"year":null,"timezone":"Europe/Paris"}
+### D) month attribution, tenant-a prop-001
+{"property_id":"prop-001","total_revenue":"2250.00","currency":"USD","reservations_count":4,"month":3,"year":2024,"timezone":"Europe/Paris"}
+{"property_id":"prop-001","total_revenue":"0.00","currency":"USD","reservations_count":0,"month":2,"year":2024,"timezone":"Europe/Paris"}
+### E) tenant-b prop-004 March (DB 1776.500/4)
+{"property_id":"prop-004","total_revenue":"1776.50","currency":"USD","reservations_count":4,"month":3,"year":2024,"timezone":"America/New_York"}
+### F) tenant-a asking for tenant-b's prop-004 (must be 0.00/0)
+{"property_id":"prop-004","total_revenue":"0.00","currency":"USD","reservations_count":0,"month":null,"year":null,"timezone":"UTC"}
+### G) cache keys now tenant+period scoped
+time="2026-12-07T16:22:08+03:00" level=warning msg="/home/rafa/proyectos/New_devs_App/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+revenue:tenant-a:prop-001:2024-02
+revenue:tenant-a:prop-001:2024-03
+revenue:tenant-a:prop-001:all
+revenue:tenant-a:prop-004:all
+revenue:tenant-b:prop-001:all
+revenue:tenant-b:prop-004:2024-03
+### H) legacy tenant-agnostic key present?
+time="2026-12-07T16:22:08+03:00" level=warning msg="/home/rafa/proyectos/New_devs_App/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+0

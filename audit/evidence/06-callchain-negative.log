@@ -1,0 +1,13 @@
+=== NEGATIVE CHECK 1: any other consumer of the summary endpoint? ===
+./audit/scripts/verify_revenue.py:43:        f"{BASE}/api/v1/dashboard/summary",
+./frontend/src/lib/secureApi.ts:1472:    return this.request<any>(`/api/v1/dashboard/summary?${queryParams}`, requestOptions);
+./backend/app/api/v1/dashboard.py:16:@router.get("/dashboard/summary")
+
+=== NEGATIVE CHECK 2: any other SQL aggregation in the backend? ===
+backend/app/services/reservations.py:70:                COALESCE(SUM(total_amount), 0) AS total_revenue,
+
+=== NEGATIVE CHECK 3: any other revenue/cache entry point? ===
+backend/app/services/cache.py:24:    return f"revenue:{tenant_id}:{property_id}:{period}"
+backend/app/services/cache.py:69:        await redis_client.delete(f"revenue:{property_id}")
+
+=== NEGATIVE CHECK 4: is calculate_monthly_revenue called anywhere? ===

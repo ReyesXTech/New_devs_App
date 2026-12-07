@@ -1,0 +1,18 @@
+### A) Fresh image (as shipped): sqlalchemy asyncio import fails
+    concurrency._concurrency_shim._initialize()
+  File "/usr/local/lib/python3.11/site-packages/sqlalchemy/util/concurrency.py", line 83, in _initialize
+    raise ImportError(_ERROR_MESSAGE) from e
+ImportError: The SQLAlchemy asyncio module requires that the Python 'greenlet' library is installed.  In order to ensure this dependency is available, use the 'sqlalchemy[asyncio]' install target:  'pip install sqlalchemy[asyncio]'
+
+### B) Image has no greenlet declared/installed
+ Container new_devs_app-backend-run-c7440a952543 Created 
+WARNING: Package(s) not found: greenlet
+
+### C) With greenlet forced in, the shipped engine config is rejected
+time="2026-12-07T16:20:28+03:00" level=warning msg="/home/rafa/proyectos/New_devs_App/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ArgumentError: Pool class QueuePool cannot be used with asyncio engine (Background on this error at: https://sqlalche.me/e/21/pcls)
+
+### D) Shipped settings expose database_url, not supabase_db_*
+time="2026-12-07T16:20:28+03:00" level=warning msg="/home/rafa/proyectos/New_devs_App/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+database_url = postgresql://postgres:postgres@db:5432/propertyflow
+supabase_db_host -> AttributeError

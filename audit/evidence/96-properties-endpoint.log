@@ -1,0 +1,20 @@
+=== GET /api/v1/properties (tenant-scoped) ===
+Sunset (tenant-a):
+{"id":"prop-001","name":"Beach House Alpha","timezone":"Europe/Paris"}
+{"id":"prop-002","name":"City Apartment Downtown","timezone":"Europe/Paris"}
+{"id":"prop-003","name":"Country Villa Estate","timezone":"Europe/Paris"}
+
+Ocean (tenant-b):
+{"id":"prop-004","name":"Lakeside Cottage","timezone":"America/New_York"}
+{"id":"prop-001","name":"Mountain Lodge Beta","timezone":"America/New_York"}
+{"id":"prop-005","name":"Urban Loft Modern","timezone":"America/New_York"}
+
+=== Period control: why "any month" showed 0 (UX-01) ===
+DB data range: 2024-02-29 .. 2024-03-28
+month=3&year=2024 -> "2250.00" / 4
+month=3&year=2025 -> "0.00" / 0
+month=3&year=2026 -> "0.00" / 0   <-- native month input defaults to current year
+month=2&year=2024 -> "0.00" / 0
+
+=== Deployed bundle contains the properties call ===
+/assets/index-WF_VaQux.js -> api/v1/properties
